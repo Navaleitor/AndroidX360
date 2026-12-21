@@ -1,0 +1,23 @@
+# Datos del juego: nunca al repo
+*.iso
+*.xex
+*.xbe
+*.god
+*.stfs
+work/
+games/*/data/shaders/*.cpp
+games/*/data/shaders/*.spv
+
+# Toolchain descargado y salidas
+third_party/src/
+build/
+out/
+android/.gradle/
+android/app/build/
+android/local.properties
+*.apk
+*.so
+
+__pycache__/
+*.pyc
+.venv/

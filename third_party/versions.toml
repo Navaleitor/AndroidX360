@@ -1,0 +1,13 @@
+# Versiones fijadas del toolchain externo. tools/fetch-deps.sh las descarga en third_party/src/ (ignorado por git).
+[rexglue-sdk]
+url = "https://github.com/rexglue/rexglue-sdk"
+ref = "v0.15.0"          # recompilador XEX → C++, kernel/XAM, GPU (BSD-3)
+
+[XenosRecomp]
+url = "https://github.com/hedge-dev/XenosRecomp"
+ref = "70a084c"          # shaders Xenos → HLSL (MIT)
+
+[android]
+ndk = "27.2.12479018"
+compile_sdk = 35
+min_sdk = 29
