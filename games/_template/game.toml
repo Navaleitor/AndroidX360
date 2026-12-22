@@ -1,0 +1,18 @@
+# Ranura del juego {{LABEL}}. Generado por x360port la primera vez; después es tuyo.
+[game]
+slot = "{{SLOT}}"
+label = "{{LABEL}}"
+title_id = "{{TITLE_ID}}"
+accepted_xex = ["{{XEX}}"]
+
+[android]
+package = "{{PACKAGE}}"
+min_sdk = 29
+vulkan = "1.1"
+
+[runtime]
+# Hilos que van a los núcleos grandes (nombre del hilo invitado o dirección de su función).
+big_core_threads = []
+# Resolución interna por defecto.
+render_width = 1280
+render_height = 720
