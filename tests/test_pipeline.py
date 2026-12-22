@@ -2,6 +2,7 @@ import json
 import shutil
 import tempfile
 import tomllib
+import pathlib
 import unittest
 from pathlib import Path
 
@@ -84,6 +85,25 @@ class PipelineTest(unittest.TestCase):
         again = Issue.from_json(issue.to_json())
         self.assertEqual(again.id, issue.id)
         self.assertEqual(again.address, 0x82000010)
+
+
+class RuntimeArgsTest(unittest.TestCase):
+    def test_slot_runtime_options_become_arguments(self):
+        from x360port.stages.toolchain import runtime_args
+
+        with tempfile.TemporaryDirectory() as folder:
+            slot = pathlib.Path(folder)
+            self.assertEqual(runtime_args(slot), [])
+            (slot / "game.toml").write_text("[runtime]\nfps_limit = 30\n", encoding="utf-8")
+            self.assertEqual(runtime_args(slot), ["--gpu.vulkan.swap_limit=30"])
+
+    def test_spin_hints_become_one_back_off(self):
+        from x360port.stages.project import slow_down_spins
+
+        source = "DEFINE_REX_FUNC(a) {\n\t// db16cyc \n\t// db16cyc \n\tgoto a;\n}\n"
+        slowed = slow_down_spins(source)
+        self.assertEqual(slowed.count("\tx360_spin_wait();"), 1)
+        self.assertEqual(slow_down_spins(slowed), slowed)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,8 @@ android {
         versionName = "0.1.0"
         ndk { abiFilters += "arm64-v8a" }
         resValue("string", "app_name", label)
+        // Opciones del runtime propias del juego (game.toml), separadas por espacios.
+        resValue("string", "x360_args", prop("x360.args", ""))
     }
     buildTypes {
         // APK de uso personal: firmado con la clave de depuración de cada máquina.

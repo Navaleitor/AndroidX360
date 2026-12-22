@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
 import java.io.IOException
@@ -44,12 +45,15 @@ class LauncherActivity : Activity() {
             text = "Jugar"
             setOnClickListener { startActivity(Intent(this@LauncherActivity, GameActivity::class.java)) }
         }
-        setContentView(LinearLayout(this).apply {
+        val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(48, 48, 48, 48)
-            addView(status); addView(pick); addView(play)
-        })
+            addView(status); addView(pick)
+            graphicsOptions.forEach { addView(it.view(context)) }
+            addView(play)
+        }
+        setContentView(ScrollView(this).apply { isFillViewport = true; addView(column) })
         refresh()
         if (savedInstanceState == null) autoPlay(intent)
     }

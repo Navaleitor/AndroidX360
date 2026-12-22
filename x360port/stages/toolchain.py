@@ -12,6 +12,7 @@ import pathlib
 import re
 import shutil
 import time
+import tomllib
 
 from x360port.issues import Issue, Severity
 from x360port.stages.base import TIMED_OUT, Options, Stage, StageResult, Status
@@ -145,6 +146,16 @@ class BuildAndroid(Stage):
         return StageResult(Status.OK)
 
 
+def runtime_args(slot_dir: pathlib.Path) -> list[str]:
+    """Runtime options the slot's game.toml asks for, as command line arguments."""
+    config = slot_dir / "game.toml"
+    if not config.exists():
+        return []
+    runtime = tomllib.loads(config.read_text(encoding="utf-8")).get("runtime", {})
+    limit = runtime.get("fps_limit")
+    return [f"--gpu.vulkan.swap_limit={limit}"] if limit else []
+
+
 class Package(Stage):
     name = "package"
     title = "Empaquetar el APK"
@@ -156,7 +167,8 @@ class Package(Stage):
         sdl = rexglue_sources() / "thirdparty/sdl3/android-project/app/src/main/java"
         cmd = [gradlew if gradlew.exists() else "gradle", "-p", android, "assembleRelease",
                f"-Px360.slot={ws.slot}", f"-Px360.label={ws.label}", f"-Px360.package={ws.package_name}",
-               f"-Px360.nativeDir={libs}", f"-Px360.sdlJava={sdl}"]
+               f"-Px360.nativeDir={libs}", f"-Px360.sdlJava={sdl}",
+               f"-Px360.args={' '.join(runtime_args(ws.slot_dir))}"]
         code, out = self.run_tool(ws, opts, cmd)
         if code != 0:
             return _failed(self, ws, "android.build", Severity.BLOCKS_BUILD, "Gradle packaging failed", out)

@@ -16,3 +16,5 @@ big_core_threads = []
 # Resolución interna por defecto.
 render_width = 1280
 render_height = 720
+# Cuadros por segundo como mucho. A 30 el combate va estable, a velocidad normal, y calienta menos.
+fps_limit = 30
