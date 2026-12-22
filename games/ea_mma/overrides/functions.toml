@@ -1,0 +1,5 @@
+# Funciones que el análisis de rexglue no encontró. Cada línea con su porqué en NOTES.md.
+# Lo incluye el manifest del proyecto: van bajo [functions] de la capa compartida.
+[functions]
+# 0x82001234 = {}
+# 0x82004320 = { size = 0x240, name = "LoadConfig" }

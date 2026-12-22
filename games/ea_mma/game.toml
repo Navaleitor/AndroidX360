@@ -1,0 +1,18 @@
+# Ranura del juego EA Sports MMA. Generado por x360port la primera vez; después es tuyo.
+[game]
+slot = "ea_mma"
+label = "EA Sports MMA"
+title_id = "454108FC"
+accepted_xex = ["default.xex"]
+
+[android]
+package = "com.androidx360.ea_mma"
+min_sdk = 29
+vulkan = "1.1"
+
+[runtime]
+# Hilos que van a los núcleos grandes (nombre del hilo invitado o dirección de su función).
+big_core_threads = []
+# Resolución interna por defecto.
+render_width = 1280
+render_height = 720

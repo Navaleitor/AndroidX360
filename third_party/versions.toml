@@ -8,6 +8,6 @@ url = "https://github.com/hedge-dev/XenosRecomp"
 ref = "70a084c"          # shaders Xenos → HLSL (MIT)
 
 [android]
-ndk = "27.2.12479018"
+ndk = "29.0.14206865"    # ReXGlue necesita clang >= 20; el NDK 27 trae el 18
 compile_sdk = 35
 min_sdk = 29

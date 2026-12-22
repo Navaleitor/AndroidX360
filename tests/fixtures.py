@@ -9,7 +9,8 @@ from x360port.formats.xdvdfs import ATTR_DIRECTORY, MAGIC, SECTOR
 TITLE_ID = 0x41560817
 
 
-def make_xex(title_id: int = TITLE_ID, entry: int = 0x82123450, base: int = 0x82000000) -> bytes:
+def make_xex(title_id: int = TITLE_ID, entry: int = 0x82123450, base: int = 0x82000000,
+             flags: int = 0) -> bytes:
     headers = []
     body = bytearray()
     data_start = 24 + 5 * 8
@@ -26,7 +27,7 @@ def make_xex(title_id: int = TITLE_ID, entry: int = 0x82123450, base: int = 0x82
     add_block(0x000183FF, struct.pack(">I", 4 + len(name)) + name)
     strings = b"xboxkrnl.exe\0\0\0\0xam.xex\0"
     add_block(0x000103FF, struct.pack(">III", 12 + len(strings), len(strings), 2) + strings)
-    head = b"XEX2" + struct.pack(">IIIII", 0, 0x1000, 0, 0, len(headers))
+    head = b"XEX2" + struct.pack(">IIIII", flags, 0x1000, 0, 0, len(headers))
     for key, value in headers:
         head += struct.pack(">II", key, value)
     data = bytearray(head + body)

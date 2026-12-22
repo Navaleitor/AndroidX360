@@ -61,7 +61,7 @@ los agentes hacen el trabajo que en GearsRecomp está marcado como "(a mano)".
 | [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) | `rexglue codegen`: XEX → C++ (análisis de funciones, tablas de saltos, vtables, SEH); runtime de kernel/XAM; procesamiento de la GPU (de Xenia) | BSD-3 |
 | [XenosRecomp](https://github.com/hedge-dev/XenosRecomp) | Shaders Xenos → HLSL | MIT |
 | DXC | HLSL → SPIR-V | NCSA/MIT |
-| Android NDK r27+, SDK, Gradle | Compilar a ARM64 y empaquetar | — |
+| Android NDK r29+, SDK, Gradle | Compilar a ARM64 y empaquetar | — |
 
 Se fijan por versión en `third_party/versions.toml` y se descargan con `tools/fetch-deps.sh`; no se copian al repo.
 ReXGlue todavía no tiene preset de Android (sí `linux-arm64`): la capa `runtime/` y el toolchain de CMake de
@@ -98,9 +98,9 @@ Cada etapa es idempotente, escribe su log en `<trabajo>/logs/<etapa>.log` y devu
 | 3 | `slot` | → `games/<ranura>/` desde la plantilla | Sí |
 | 4 | `codegen` | XEX → manifest + `rexglue codegen` → C++ | Sí; errores de análisis → incidencias `codegen.*` |
 | 5 | `shaders` | disco/volcado → caché de shaders | Sí; shaders comprimidos necesitan el volcado del arranque |
-| 6 | `build-host` | → ejecutable Linux/PC | Sí; errores de compilación/enlace → incidencias `build.*` |
+| 6 | `build-host` | → ejecutable Linux/Windows | Sí; errores de compilación/enlace → incidencias `build.*` |
 | 7 | `boot-test` | arranque en el PC, capturas, clasifica (en marcha / colgado / se cae / negro) | Sí; resultado → incidencias `runtime.*` / `gpu.*` |
-| 8 | `build-android` | NDK + CMake → `libgame.so` (arm64-v8a) | Sí |
+| 8 | `build-android` | NDK + CMake → `libmain.so` + módulos (arm64-v8a) | Sí |
 | 9 | `package` | Gradle → APK firmado | Sí |
 | 10 | `phone-test` (opcional) | adb: instala, arranca, logcat, FPS | Sí, con un móvil conectado |
 
@@ -143,8 +143,8 @@ Reglas de los agentes (en sus prompts):
 ## 5. App Android
 
 - **Launcher** (Kotlin): elige la ISO o la carpeta con el selector del sistema (SAF), comprueba el Title ID contra
-  `game.toml`, copia/monta el disco en `files/game`, opciones (resolución, driver Turnip en Adreno), último error.
-- **Actividad del juego** (`GameActivity`/`NativeActivity`): carga `libgame.so`, crea la superficie Vulkan,
+  `game.toml`, copia la ISO a `files/game.iso` (se monta sin extraer), opciones (resolución, driver Turnip en Adreno), último error.
+- **Actividad del juego** (`GameActivity`, sobre `SDLActivity`): carga `libmain.so`, crea la superficie Vulkan,
   entrada táctil y mandos.
 - Requisitos: arm64-v8a, Android 10+, Vulkan 1.1+.
 - El APK **no lleva datos del juego**: el usuario elige su propia copia en el primer arranque.

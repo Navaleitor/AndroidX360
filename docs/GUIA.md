@@ -6,7 +6,10 @@
 - ReXGlue SDK compilado e instalado (`tools/fetch-deps.sh` lo descarga; compilar según https://docs.rexglue.com).
   Exporta `X360_REXGLUE=<install>/bin/rexglue`.
 - Para shaders: XenosRecomp (`X360_XENOSRECOMP`) y DXC.
-- Para el APK: Android SDK 35, NDK 27.2 (`ANDROID_NDK_HOME`), JDK 17.
+- Para el APK: Android SDK 35, NDK 29.0.14206865 (`ANDROID_NDK_HOME`), JDK 17.
+  ReXGlue no publica binarios para Android: `build-android` compila sus fuentes (`third_party/src/rexglue-sdk`) con
+  nuestro parche `third_party/patches/rexglue-sdk.patch`, que `tools/fetch-deps.sh` aplica.
+- En Windows, además: LLVM/Clang 22 o posterior y las herramientas de C++ de Visual Studio; exporta `PYTHONUTF8=1`.
 - Tu copia del juego: ISO, carpeta del disco extraído o `default.xex`.
 
 ## 1. Lanzar el pipeline
@@ -19,6 +22,16 @@
   generado, los logs (`logs/<etapa>.log`), `state.json`, `xex.json`, `report.json` y `report.md`.
 - `--from` repite desde una etapa (lo que hacen los agentes tras un arreglo). `--dry-run` escribe en los logs los
   comandos externos sin ejecutarlos: sirve para revisar el flujo sin toolchain.
+
+### En el móvil
+
+La app pide la ISO y la copia, o se puede copiar por cable, y `--from phone-test --phone` la prueba y deja capturas y
+logs en `<carpeta>/phone/`:
+
+    adb push <juego.iso> /sdcard/Android/data/com.androidx360.<ranura>/files/game.iso
+
+Opciones extra del runtime, una por línea, en `files/args.txt` (por ejemplo `--hid.mnk_mode=true` para jugar con
+teclado). Para perfilar: `simpleperf record --app com.androidx360.<ranura> -g`.
 
 ## 2. Leer el informe
 

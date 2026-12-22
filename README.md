@@ -38,7 +38,7 @@ Utilidades: `python3 -m x360port iso juego.iso` (lista el disco), `python3 -m x3
 | `x360port/agents/prompts/` | Un prompt por rol: analista PPC, kernel, depurador, gráficos, shaders, android, triaje |
 | `games/_template/` | Plantilla de la ranura de un juego (`games/<ranura>/`: config, overrides, hooks, bitácora) |
 | `runtime/` | Capa de plataforma C++ (PC y Android) sobre ReXGlue |
-| `android/` | App: launcher (elige la ISO) + actividad nativa que carga `libgame.so` |
+| `android/` | App: launcher (elige la ISO) + actividad SDL que carga `libmain.so` |
 | `third_party/versions.toml` | Versiones fijadas del toolchain externo |
 | `tests/` | Pruebas con imágenes y XEX sintéticos: `python3 -m unittest discover -s tests -t .` |
 

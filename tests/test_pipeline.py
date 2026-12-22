@@ -1,6 +1,7 @@
 import json
 import shutil
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from x360port import pipeline
 from x360port.agents import roles, runner
 from x360port.issues import Issue, Severity
 from x360port.stages import Options
-from x360port.stages.codegen import parse_analysis_errors
+from x360port.stages.codegen import find_dll_modules, manifest_text, parse_analysis_errors
 from x360port.workspace import Workspace
 
 CODEGEN_OUTPUT = """\
@@ -45,6 +46,22 @@ class PipelineTest(unittest.TestCase):
         manifest = (self.ws.project / "zz_test_slot_manifest.toml").read_text()
         self.assertIn("overrides/functions.toml", manifest)
         self.assertTrue(self.ws.report_md.exists())
+
+    def test_dll_modules_go_into_the_manifest(self):
+        disc = self.tmp / "disc"
+        (disc / "bin").mkdir(parents=True)
+        entry = disc / "default.xex"
+        entry.write_bytes(make_xex(flags=0x1))
+        (disc / "other.xex").write_bytes(make_xex(flags=0x1))  # another executable, not a DLL
+        (disc / "bin" / "Game.xex.dll").write_bytes(make_xex(base=0x88000000, flags=0x9))
+        (disc / "data.dll").write_bytes(b"not a xex")
+        modules = find_dll_modules(disc, entry)
+        self.assertEqual(modules, ["bin/Game.xex.dll"])
+        manifest = tomllib.loads(manifest_text(self.ws, "default.xex", ["o.toml"], modules))
+        self.assertEqual(manifest["includes"], ["o.toml"])
+        self.assertEqual(manifest["modules"], [{
+            "file_path": "../disc/bin/Game.xex.dll", "guest_path": "game:\\bin\\Game.xex.dll",
+            "out_directory_path": "generated/game_xex"}])
 
     def test_codegen_errors_become_issues(self):
         issues = parse_analysis_errors(CODEGEN_OUTPUT, "codegen")

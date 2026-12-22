@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 MAGIC = b"XEX2"
+MODULE_FLAG_DLL = 0x8
 
 KEY_RESOURCE_INFO = 0x000002FF
 KEY_FILE_FORMAT_INFO = 0x000003FF
@@ -48,6 +49,10 @@ class XexInfo:
     import_libraries: list[str] = field(default_factory=list)
     encryption: str | None = None
     compression: str | None = None
+
+    @property
+    def is_dll(self) -> bool:
+        return bool(self.module_flags & MODULE_FLAG_DLL)
 
     @property
     def title_id_hex(self) -> str | None:

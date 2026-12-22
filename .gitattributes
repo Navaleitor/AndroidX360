@@ -1,0 +1,6 @@
+# El parche y los scripts no se pueden convertir a CRLF en Windows.
+*.patch -text
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

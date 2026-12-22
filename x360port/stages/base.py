@@ -13,6 +13,9 @@ from x360port.issues import Issue
 from x360port.workspace import Workspace
 
 
+TIMED_OUT = 124  # same code as coreutils' timeout
+
+
 class Status(str, enum.Enum):
     OK = "ok"
     NEEDS_WORK = "needs_work"  # ran, but left issues that block later stages
@@ -52,19 +55,29 @@ class Stage:
         return f"tool not found: {exe} (install it or set its environment variable; see docs/GUIA.md)"
 
     def run_tool(
-        self, ws: Workspace, opts: Options, cmd: Sequence[str], cwd: Path | None = None, env: dict | None = None
+        self, ws: Workspace, opts: Options, cmd: Sequence[str], cwd: Path | None = None, env: dict | None = None,
+        timeout: float | None = None,
     ) -> tuple[int, str]:
-        """Runs ``cmd``, appends its output to the stage log, returns (exit code, output)."""
+        """Runs ``cmd``, appends its output to the stage log, returns (exit code, output).
+
+        With ``timeout``, a program still running after that many seconds is stopped and
+        the exit code is ``TIMED_OUT``.
+        """
         line = " ".join(str(c) for c in cmd)
         with open(self.log_path(ws), "a", encoding="utf-8") as log:
             log.write(f"$ {line}\n")
             if opts.dry_run:
                 log.write("(dry run)\n")
                 return 0, ""
-            proc = subprocess.run(
-                [str(c) for c in cmd], cwd=cwd, env=env, capture_output=True, text=True, errors="replace"
-            )
-            out = proc.stdout + proc.stderr
+            proc = subprocess.Popen([str(c) for c in cmd], cwd=cwd, env=env, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+            try:
+                out, _ = proc.communicate(timeout=timeout)
+                code = proc.returncode
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                out, _ = proc.communicate()
+                code = TIMED_OUT
             log.write(out)
-            log.write(f"[exit {proc.returncode}]\n")
-        return proc.returncode, out
+            log.write(f"[exit {code}]\n")
+        return code, out
